@@ -1,26 +1,54 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SFCard, SFLabel, ProBadge, SFButton } from "@/components/sf/ui";
-import { Icon } from "@/components/sf/icon";
 
-const WEEK = [
-  { day: "Mon", title: "Lower Body + Core",      today: true  },
-  { day: "Wed", title: "Push + Conditioning",    today: false },
-  { day: "Fri", title: "Pull + Mobility",        today: false },
-  { day: "Sun", title: "Active Recovery",        today: false },
-];
+interface PlanSummary {
+  title: string;
+  description: string;
+  durationWeeks: number;
+  sessionsPerWeek: number;
+  avgSessionMinutes: number;
+  week1: { day: string; title: string; focus: string }[];
+}
+
+const FALLBACK: PlanSummary = {
+  title: "Lean & Strong",
+  description: "4 workouts per week, tuned for your body and gear.",
+  durationWeeks: 12,
+  sessionsPerWeek: 4,
+  avgSessionMinutes: 42,
+  week1: [
+    { day: "Mon", title: "Lower Body + Core",   focus: "legs, glutes, abs" },
+    { day: "Wed", title: "Push + Conditioning", focus: "chest, shoulders, triceps" },
+    { day: "Fri", title: "Pull + Mobility",     focus: "back, biceps, flexibility" },
+    { day: "Sun", title: "Active Recovery",     focus: "light cardio, stretching" },
+  ],
+};
 
 export default function RevealPage() {
+  const [plan, setPlan] = useState<PlanSummary>(FALLBACK);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("sf_plan");
+    if (stored) {
+      try {
+        const p = JSON.parse(stored) as PlanSummary;
+        if (p.title) setPlan(p);
+      } catch { /* keep fallback */ }
+    }
+  }, []);
+
   return (
     <div style={{ minHeight: "100dvh", overflowY: "auto", background: "var(--bg)" }}>
       {/* header gradient */}
       <div style={{ padding: "70px 22px 20px", background: "linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--bg)), var(--bg))" }}>
-        <SFLabel style={{ color: "var(--accent)" }}>Your starter plan</SFLabel>
+        <SFLabel style={{ color: "var(--accent)" }}>Your AI plan is ready</SFLabel>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 34, letterSpacing: "-.03em", color: "var(--text)", margin: "8px 0 6px" }}>
-          Lean &amp; Strong
+          {plan.title}
         </h1>
         <p style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 15, color: "var(--text-2)", margin: 0 }}>
-          4 workouts per week, tuned for your body and gear.
+          {plan.description}
         </p>
       </div>
 
@@ -28,7 +56,11 @@ export default function RevealPage() {
         {/* stat strip */}
         <SFCard pad={0} style={{ overflow: "hidden" }}>
           <div style={{ display: "flex" }}>
-            {[["4/wk", "Workouts"], ["12 wk", "Duration"], ["42 min", "Avg session"]].map(([v, l], i) => (
+            {[
+              [`${plan.sessionsPerWeek}/wk`, "Workouts"],
+              [`${plan.durationWeeks} wk`, "Duration"],
+              [`${plan.avgSessionMinutes} min`, "Avg session"],
+            ].map(([v, l], i) => (
               <div key={i} style={{ flex: 1, padding: "16px 14px", borderRight: i < 2 ? "1px solid var(--line)" : "none" }}>
                 <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 22, color: "var(--text)" }}>{v}</div>
                 <div style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>{l}</div>
@@ -37,22 +69,25 @@ export default function RevealPage() {
           </div>
         </SFCard>
 
-        {/* this week */}
+        {/* week 1 schedule */}
         <SFCard>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-            <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, color: "var(--text)" }}>This week</span>
-            <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 13, color: "var(--text-3)" }}>4 sessions</span>
+            <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, color: "var(--text)" }}>Week 1 schedule</span>
+            <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 13, color: "var(--text-3)" }}>{plan.week1.length} sessions</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {WEEK.map((w, i) => (
+            {plan.week1.map((w, i) => (
               <div key={i} style={{
                 display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 14,
-                background: w.today ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "var(--surface-2)",
+                background: i === 0 ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "var(--surface-2)",
                 border: "1px solid var(--line)",
               }}>
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 13, color: w.today ? "var(--accent)" : "var(--text-3)", width: 30 }}>{w.day}</span>
-                <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, color: "var(--text)", flex: 1 }}>{w.title}</span>
-                {w.today && <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 11, color: "var(--accent)" }}>TODAY</span>}
+                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 13, color: i === 0 ? "var(--accent)" : "var(--text-3)", width: 30 }}>{w.day}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, color: "var(--text)" }}>{w.title}</div>
+                  <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 12, color: "var(--text-3)", marginTop: 1 }}>{w.focus}</div>
+                </div>
+                {i === 0 && <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 11, color: "var(--accent)" }}>FIRST</span>}
               </div>
             ))}
           </div>
@@ -74,9 +109,11 @@ export default function RevealPage() {
             <button style={{ flex: 1, height: 44, borderRadius: 999, background: "var(--accent)", color: "var(--accent-ink)", fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer" }}>
               Consult an expert
             </button>
-            <button style={{ flex: 1, height: 44, borderRadius: 999, background: "var(--surface-2)", color: "var(--text-2)", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, border: "1px solid var(--line)", cursor: "pointer" }}>
-              Maybe later
-            </button>
+            <Link href="/dashboard" style={{ flex: 1, textDecoration: "none" }}>
+              <button style={{ width: "100%", height: 44, borderRadius: 999, background: "var(--surface-2)", color: "var(--text-2)", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, border: "1px solid var(--line)", cursor: "pointer" }}>
+                Maybe later
+              </button>
+            </Link>
           </div>
         </SFCard>
 

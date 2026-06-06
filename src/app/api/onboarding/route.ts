@@ -79,5 +79,12 @@ export async function POST(req: Request) {
   const clerk = await clerkClient();
   await clerk.users.updateUserMetadata(userId, { publicMetadata: { onboardingComplete: true } });
 
-  return NextResponse.json({ ok: true });
+  // Generate AI plan (runs after profile is saved so the plan route can read it)
+  const planRes = await fetch(new URL("/api/ai/plan", req.url), {
+    method: "POST",
+    headers: { cookie: req.headers.get("cookie") ?? "" },
+  });
+  const plan = planRes.ok ? await planRes.json() : null;
+
+  return NextResponse.json({ ok: true, plan });
 }

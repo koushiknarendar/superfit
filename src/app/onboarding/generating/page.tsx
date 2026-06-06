@@ -5,9 +5,9 @@ import { Ring } from "@/components/sf/ui";
 
 const PHASES = [
   { at: 0,  label: "Analysing your body metrics..." },
-  { at: 35, label: "Matching workouts to your equipment..." },
-  { at: 70, label: "Mapping your 12-week roadmap..." },
-  { at: 95, label: "Almost there..." },
+  { at: 30, label: "Matching workouts to your equipment..." },
+  { at: 60, label: "Building your 12-week roadmap with AI..." },
+  { at: 90, label: "Almost there..." },
 ];
 
 export default function GeneratingPage() {
@@ -20,17 +20,16 @@ export default function GeneratingPage() {
     const iv = setInterval(() => {
       setPct(p => {
         if (p >= 100) { clearInterval(iv); return 100; }
-        // pause at 68 until the API call completes
-        if (p >= 68 && !submitted.current) return p;
-        return p + 2;
+        // pause at 55 until the API call completes
+        if (p >= 55 && !submitted.current) return p;
+        return p + 1;
       });
-    }, 60);
+    }, 80);
     return () => clearInterval(iv);
   }, []);
 
-  // fire API call once pct hits 68
   useEffect(() => {
-    if (pct < 68 || submitted.current) return;
+    if (pct < 55 || submitted.current) return;
     submitted.current = true;
 
     const raw = localStorage.getItem("sf_onboarding");
@@ -50,11 +49,11 @@ export default function GeneratingPage() {
         watch:    data.watch    ?? null,
       }),
     })
-      .then(r => {
-        if (!r.ok) throw new Error("API error");
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(({ plan }) => {
         localStorage.removeItem("sf_onboarding");
-        // release the pct counter to finish
-        setPct(p => Math.max(p, 69));
+        if (plan) localStorage.setItem("sf_plan", JSON.stringify(plan));
+        setPct(100);
       })
       .catch(() => setError("Something went wrong. Please try again."));
   }, [pct]);
@@ -94,7 +93,7 @@ export default function GeneratingPage() {
       )}
 
       {error && (
-        <button onClick={() => { submitted.current = false; setError(null); setPct(60); }} style={{
+        <button onClick={() => { submitted.current = false; setError(null); setPct(50); }} style={{
           display: "inline-flex", alignItems: "center", height: 48, padding: "0 24px", borderRadius: 999,
           background: "var(--surface)", color: "var(--text)",
           fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, border: "1px solid var(--line)", cursor: "pointer",
