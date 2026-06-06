@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/sf/icon";
 import { OnboardingShell } from "@/components/sf/onboarding-shell";
 
@@ -13,13 +14,19 @@ const EQUIPMENT = [
 ] as const;
 
 export default function EquipmentPage() {
+  const router = useRouter();
   const [kit, setKit] = useState<string[]>(["body", "dumbbell"]);
   const toggle = (id: string) => setKit(k => k.includes(id) ? k.filter(x => x !== id) : [...k, id]);
 
+  function next() {
+    const prev = JSON.parse(localStorage.getItem("sf_onboarding") ?? "{}");
+    localStorage.setItem("sf_onboarding", JSON.stringify({ ...prev, kit }));
+    router.push("/onboarding/wearable");
+  }
+
   return (
     <OnboardingShell step={4} title="What can you train with?" subtitle="Tap everything you have access to."
-      backHref="/onboarding/activity" nextHref="/onboarding/wearable"
-      disabled={kit.length === 0}>
+      backHref="/onboarding/activity" onNext={next} disabled={kit.length === 0}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {EQUIPMENT.map(eq => {
           const on = kit.includes(eq.id);

@@ -1,19 +1,27 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/sf/icon";
 import { OnboardingShell } from "@/components/sf/onboarding-shell";
 
 const DEVICES = [
-  { id: "apple",  label: "Apple Watch",         sub: "Health and Workouts",       icon: "apple"  },
-  { id: "google", label: "Wear OS / Google Fit", sub: "Steps and Heart rate",      icon: "google" },
+  { id: "apple",  label: "Apple Watch",         sub: "Health and Workouts",  icon: "apple"  },
+  { id: "google", label: "Wear OS / Google Fit", sub: "Steps and Heart rate", icon: "google" },
 ] as const;
 
 export default function WearablePage() {
+  const router = useRouter();
   const [watch, setWatch] = useState<string | null>(null);
+
+  function next() {
+    const prev = JSON.parse(localStorage.getItem("sf_onboarding") ?? "{}");
+    localStorage.setItem("sf_onboarding", JSON.stringify({ ...prev, watch }));
+    router.push("/onboarding/generating");
+  }
 
   return (
     <OnboardingShell step={5} title="Sync your activity" subtitle="Auto-track steps, heart rate and workouts."
-      backHref="/onboarding/equipment" nextHref="/onboarding/generating" nextLabel="Build my plan">
+      backHref="/onboarding/equipment" onNext={next} nextLabel="Build my plan">
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {DEVICES.map(d => {
           const on = watch === d.id;

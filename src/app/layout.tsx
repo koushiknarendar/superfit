@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -23,8 +24,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${hanken.variable} h-full`} suppressHydrationWarning>
-      <body className="min-h-full antialiased">{children}</body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className={`${bricolage.variable} ${hanken.variable} h-full`} suppressHydrationWarning>
+        <body className="min-h-full antialiased">{children}</body>
+      </html>
+    </ClerkProvider>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/sf/icon";
 import { OnboardingShell } from "@/components/sf/onboarding-shell";
 
@@ -13,11 +14,18 @@ const GOALS = [
 ] as const;
 
 export default function GoalsPage() {
+  const router = useRouter();
   const [goal, setGoal] = useState("lose");
+
+  function next() {
+    const prev = JSON.parse(localStorage.getItem("sf_onboarding") ?? "{}");
+    localStorage.setItem("sf_onboarding", JSON.stringify({ ...prev, goal }));
+    router.push("/onboarding/body");
+  }
 
   return (
     <OnboardingShell step={1} title="What brings you here?" subtitle="Pick your main goal. You can change it later."
-      backHref="/onboarding" nextHref="/onboarding/body">
+      backHref="/onboarding" onNext={next}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {GOALS.map(g => {
           const on = goal === g.id;

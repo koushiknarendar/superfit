@@ -47,9 +47,14 @@ function Nav() {
             <a key={l} href={h} style={{ ...body, fontWeight: 500, fontSize: 15, color: t.text2, textDecoration: "none" }}>{l}</a>
           ))}
         </div>
-        <a href="#download" style={{ display: "inline-flex", alignItems: "center", height: 46, padding: "0 22px", borderRadius: 999, background: t.accent, color: t.ink, ...body, fontWeight: 600, fontSize: 15, textDecoration: "none", boxShadow: `0 10px 30px -10px ${t.accent}` }}>
-          Get the app
-        </a>
+        <div style={{ display: "flex", gap: 10 }}>
+          <Link href="/sign-in" style={{ display: "inline-flex", alignItems: "center", height: 46, padding: "0 20px", borderRadius: 999, background: "transparent", color: t.text2, ...body, fontWeight: 600, fontSize: 15, textDecoration: "none", border: `1px solid ${t.line2}` }}>
+            Log in
+          </Link>
+          <Link href="/sign-up" style={{ display: "inline-flex", alignItems: "center", height: 46, padding: "0 22px", borderRadius: 999, background: t.accent, color: t.ink, ...body, fontWeight: 600, fontSize: 15, textDecoration: "none", boxShadow: `0 10px 30px -10px ${t.accent}` }}>
+            Sign up free
+          </Link>
+        </div>
       </div>
     </nav>
   );
@@ -235,10 +240,15 @@ export default function LandingPage() {
               </p>
             </Reveal>
             <Reveal delay={180}>
-              <div id="download" style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-                <StoreBadge platform="apple" />
-                <StoreBadge platform="google" />
+              <div id="download" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                <Link href="/sign-up" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 56, padding: "0 28px", borderRadius: 999, background: t.accent, color: t.ink, ...body, fontWeight: 700, fontSize: 16, textDecoration: "none", boxShadow: `0 12px 32px -10px ${t.accent}` }}>
+                  Start for free
+                </Link>
+                <Link href="/sign-in" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 56, padding: "0 28px", borderRadius: 999, background: "transparent", color: t.text, ...body, fontWeight: 600, fontSize: 16, textDecoration: "none", border: `1px solid ${t.line2}` }}>
+                  Log in
+                </Link>
               </div>
+              <p style={{ marginTop: 14, ...body, fontSize: 13, color: t.text3, fontWeight: 500 }}>Free forever. No credit card required.</p>
             </Reveal>
           </div>
           <Reveal delay={100}>
@@ -447,9 +457,13 @@ export default function LandingPage() {
               <p style={{ fontWeight: 500, fontSize: 18, margin: "16px 0 30px", opacity: .82, position: "relative" }}>
                 Free to start. No equipment required.
               </p>
-              <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", position: "relative" }}>
-                <StoreBadge platform="apple" dark />
-                <StoreBadge platform="google" dark />
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", position: "relative" }}>
+                <Link href="/sign-up" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 56, padding: "0 32px", borderRadius: 999, background: t.ink, color: "#fff", ...body, fontWeight: 700, fontSize: 16, textDecoration: "none" }}>
+                  Start for free
+                </Link>
+                <Link href="/sign-in" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 56, padding: "0 32px", borderRadius: 999, background: "rgba(13,19,5,.12)", color: t.ink, ...body, fontWeight: 600, fontSize: 16, textDecoration: "none", border: "1.5px solid rgba(13,19,5,.2)" }}>
+                  Log in
+                </Link>
               </div>
             </div>
           </Reveal>

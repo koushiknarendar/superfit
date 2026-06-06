@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/sf/icon";
 import { SFCard, SFLabel } from "@/components/sf/ui";
 import { OnboardingShell } from "@/components/sf/onboarding-shell";
@@ -23,16 +24,22 @@ function Stepper({ value, set, min, max, step = 1, unit }: { value: number; set:
 }
 
 export default function BodyPage() {
+  const router = useRouter();
   const [sex, setSex] = useState("female");
   const [age, setAge] = useState(28);
   const [height, setHeight] = useState(168);
   const [weight, setWeight] = useState(64);
 
+  function next() {
+    const prev = JSON.parse(localStorage.getItem("sf_onboarding") ?? "{}");
+    localStorage.setItem("sf_onboarding", JSON.stringify({ ...prev, sex, age, height, weight }));
+    router.push("/onboarding/activity");
+  }
+
   return (
     <OnboardingShell step={2} title="Tell us about you" subtitle="This tailors your training load and nutrition."
-      backHref="/onboarding/goals" nextHref="/onboarding/activity">
+      backHref="/onboarding/goals" onNext={next}>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {/* sex */}
         <div style={{ display: "flex", gap: 10 }}>
           {[["female", "Female"], ["male", "Male"], ["other", "Other"]].map(([v, l]) => (
             <button key={v} onClick={() => setSex(v)} style={{

@@ -1,21 +1,29 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/sf/icon";
 import { OnboardingShell } from "@/components/sf/onboarding-shell";
 
 const LEVELS = [
-  { id: "low",     label: "Mostly sedentary", sub: "Desk job, little exercise",      icon: "walk"  },
-  { id: "mod",     label: "Lightly active",   sub: "Move daily, train 1-3x/week",    icon: "run"   },
-  { id: "high",    label: "Very active",      sub: "Train 4-6x/week",                icon: "flame" },
-  { id: "athlete", label: "Athlete",          sub: "Daily intense training",          icon: "bolt"  },
+  { id: "low",     label: "Mostly sedentary", sub: "Desk job, little exercise",    icon: "walk"  },
+  { id: "mod",     label: "Lightly active",   sub: "Move daily, train 1-3x/week",  icon: "run"   },
+  { id: "high",    label: "Very active",      sub: "Train 4-6x/week",              icon: "flame" },
+  { id: "athlete", label: "Athlete",          sub: "Daily intense training",        icon: "bolt"  },
 ] as const;
 
 export default function ActivityPage() {
+  const router = useRouter();
   const [activity, setActivity] = useState("mod");
+
+  function next() {
+    const prev = JSON.parse(localStorage.getItem("sf_onboarding") ?? "{}");
+    localStorage.setItem("sf_onboarding", JSON.stringify({ ...prev, activity }));
+    router.push("/onboarding/equipment");
+  }
 
   return (
     <OnboardingShell step={3} title="How active are you?" subtitle="Be honest. We calibrate from here."
-      backHref="/onboarding/body" nextHref="/onboarding/equipment">
+      backHref="/onboarding/body" onNext={next}>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {LEVELS.map(l => {
           const on = activity === l.id;
