@@ -1,26 +1,113 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Superfit design tokens ── */
+:root {
+  /* Dark theme (default — matches the design) */
+  --bg:         #0A0B0D;
+  --bg-2:       #101216;
+  --surface:    #16181D;
+  --surface-2:  #1E2128;
+  --line:       rgba(255,255,255,.07);
+  --line-strong:rgba(255,255,255,.15);
+  --text:       #F4F6F8;
+  --text-2:     #A3AAB5;
+  --text-3:     #69707B;
+  --ring-track: rgba(255,255,255,.08);
+  --map-bg:     #0E1014;
+  --map-grid:   rgba(255,255,255,.05);
+
+  /* Brand */
+  --accent:     #C7FF3C;
+  --accent-ink: #0d1305;
+  --r:          20px;
+
+  /* Semantic aliases for shadcn compatibility */
+  --background:     var(--bg);
+  --foreground:     var(--text);
+  --card:           var(--surface);
+  --card-foreground:var(--text);
+  --primary:        var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --muted:          var(--surface-2);
+  --muted-foreground: var(--text-3);
+  --border:         var(--line);
+  --radius:         var(--r);
+}
+
+/* ── Base ── */
+@layer base {
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+  * { scrollbar-width: none; }
+
+  html, body { margin: 0; height: 100%; }
+
+  body {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Keyframes ── */
+@keyframes sf-fade    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sf-up      { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sf-spin    { to { transform: rotate(360deg); } }
+@keyframes sf-pulse   { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+@keyframes sf-rise    { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sf-fade-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+/* Landing-specific */
+@keyframes lnd-spin   { to { transform: rotate(360deg); } }
+@keyframes lnd-beat   { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes lnd-draw1  { from { stroke-dashoffset: 754; } to { stroke-dashoffset: 188; } }
+@keyframes lnd-draw2  { from { stroke-dashoffset: 603; } to { stroke-dashoffset: 229; } }
+@keyframes lnd-draw3  { from { stroke-dashoffset: 452; } to { stroke-dashoffset: 54;  } }
+@keyframes lnd-rise   { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* ── Marketing page vars (light theme override) ── */
+.marketing {
+  --bg:         #ffffff;
+  --bg-2:       #f8fafc;
+  --surface:    #ffffff;
+  --surface-2:  #f1f5f9;
+  --line:       rgba(0,0,0,.06);
+  --line-strong:rgba(0,0,0,.12);
+  --text:       #0f172a;
+  --text-2:     #475569;
+  --text-3:     #94a3b8;
+  --ring-track: rgba(0,0,0,.08);
+  --map-bg:     #f1f5f9;
+  --map-grid:   rgba(0,0,0,.05);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* ── Gradient utilities ── */
+@layer utilities {
+  .gradient-primary   { background: linear-gradient(135deg,#667EEA,#764BA2); }
+  .gradient-accent    { background: var(--accent); }
+  .gradient-animated  {
+    background: linear-gradient(-45deg,#C7FF3C,#18E39A,#3A82FF,#8A6BFF);
+    background-size: 400% 400%;
+    animation: sf-spin 8s linear infinite;
+  }
+  .text-accent   { color: var(--accent); }
+  .text-text     { color: var(--text); }
+  .text-text-2   { color: var(--text-2); }
+  .text-text-3   { color: var(--text-3); }
+  .bg-surface    { background: var(--surface); }
+  .bg-surface-2  { background: var(--surface-2); }
+  .bg-bg         { background: var(--bg); }
+  .border-line   { border-color: var(--line); }
+  .font-display  { font-family: var(--font-display), system-ui, sans-serif; }
 }
