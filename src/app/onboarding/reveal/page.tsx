@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { SFCard, SFLabel, ProBadge, SFButton } from "@/components/sf/ui";
 
 interface PlanSummary {
@@ -27,6 +27,7 @@ const FALLBACK: PlanSummary = {
 };
 
 export default function RevealPage() {
+  const { getToken } = useAuth();
   const [plan, setPlan] = useState<PlanSummary>(FALLBACK);
 
   useEffect(() => {
@@ -37,7 +38,14 @@ export default function RevealPage() {
         if (p.title) setPlan(p);
       } catch { /* keep fallback */ }
     }
+    // Force Clerk token refresh so proxy sees onboardingComplete = true
+    getToken({ skipCache: true });
   }, []);
+
+  async function enterApp() {
+    try { await getToken({ skipCache: true }); } catch { /* proceed anyway */ }
+    window.location.href = "/dashboard";
+  }
 
   return (
     <div style={{ minHeight: "100dvh", overflowY: "auto", background: "var(--bg)" }}>
@@ -109,18 +117,14 @@ export default function RevealPage() {
             <button style={{ flex: 1, height: 44, borderRadius: 999, background: "var(--accent)", color: "var(--accent-ink)", fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer" }}>
               Consult an expert
             </button>
-            <Link href="/dashboard" style={{ flex: 1, textDecoration: "none" }}>
-              <button style={{ width: "100%", height: 44, borderRadius: 999, background: "var(--surface-2)", color: "var(--text-2)", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, border: "1px solid var(--line)", cursor: "pointer" }}>
-                Maybe later
-              </button>
-            </Link>
+            <button onClick={() => enterApp()} style={{ flex: 1, height: 44, borderRadius: 999, background: "var(--surface-2)", color: "var(--text-2)", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, border: "1px solid var(--line)", cursor: "pointer" }}>
+              Maybe later
+            </button>
           </div>
         </SFCard>
 
         {/* enter app */}
-        <Link href="/dashboard" style={{ textDecoration: "none", marginTop: 4 }}>
-          <SFButton full size="lg" iconR="arrowR">Enter Superfit</SFButton>
-        </Link>
+        <SFButton full size="lg" iconR="arrowR" onClick={enterApp} style={{ marginTop: 4 }}>Enter Superfit</SFButton>
       </div>
     </div>
   );

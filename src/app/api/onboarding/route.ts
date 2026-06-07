@@ -30,9 +30,17 @@ export async function POST(req: Request) {
 
   const payload: OnboardingPayload = await req.json();
 
-  // Find the DB user
-  const [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1);
-  if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 });
+  // Find the DB user — create if webhook hasn't fired yet
+  let [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1);
+  if (!dbUser) {
+    const clerk = await clerkClient();
+    const clerkUser = await clerk.users.getUser(userId);
+    const email = clerkUser.emailAddresses[0]?.emailAddress ?? "";
+    const name = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || null;
+    await db.insert(users).values({ clerkId: userId, email, name, avatarUrl: clerkUser.imageUrl });
+    [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1);
+  }
+  if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 500 });
 
   const dbUserId = dbUser.id;
 

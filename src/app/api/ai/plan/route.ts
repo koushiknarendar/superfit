@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users, bodyProfiles, fitnessGoals, userEquipment, fitnessPlans } from "@/lib/db/schema";
@@ -20,8 +20,16 @@ export async function POST() {
   const { userId: clerkId } = await auth();
   if (!clerkId) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
 
-  const [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId)).limit(1);
-  if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 });
+  let [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId)).limit(1);
+  if (!dbUser) {
+    const clerk = await clerkClient();
+    const clerkUser = await clerk.users.getUser(clerkId);
+    const email = clerkUser.emailAddresses[0]?.emailAddress ?? "";
+    const name = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || null;
+    await db.insert(users).values({ clerkId: clerkId, email, name, avatarUrl: clerkUser.imageUrl });
+    [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId)).limit(1);
+  }
+  if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 500 });
 
   const uid = dbUser.id;
 
@@ -80,7 +88,7 @@ Rules:
 - Return only valid JSON, nothing else`;
 
   const message = await client.messages.create({
-    model: "claude-opus-4-8-20251101",
+    model: "claude-sonnet-4-6",
     max_tokens: 4096,
     messages: [{ role: "user", content: prompt }],
   });
