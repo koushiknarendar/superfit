@@ -4,11 +4,11 @@ import { Icon } from "@/components/sf/icon";
 import { SFCard, SFAvatar, Chip, SFButton, Ring, SFLabel } from "@/components/sf/ui";
 
 const SESSIONS = [
-  { id: 1, title: "5-Min Morning Flow", creator: "Zara Lee", dur: 5, kcal: 60, level: "Easy", tag: "yoga", color: "#8A6BFF" },
-  { id: 2, title: "HIIT Burn Circuit", creator: "Marcus Ray", dur: 20, kcal: 280, level: "Hard", tag: "hiit", color: "#FF6A3D" },
-  { id: 3, title: "Full Body Strength", creator: "Coach Dev", dur: 45, kcal: 420, level: "Medium", tag: "lift", color: "var(--accent)" },
-  { id: 4, title: "Low-Impact Cardio", creator: "Jess Kim", dur: 30, kcal: 210, level: "Easy", tag: "cardio", color: "#18E39A" },
-  { id: 5, title: "Core & Abs Blast", creator: "Zara Lee", dur: 15, kcal: 150, level: "Medium", tag: "core", color: "#3A82FF" },
+  { id: 1, title: "5-Min Morning Flow", creator: "Superfit Coach", dur: 5, kcal: 60, level: "Easy", tag: "yoga", color: "#8A6BFF" },
+  { id: 2, title: "HIIT Burn Circuit", creator: "Superfit Coach", dur: 20, kcal: 280, level: "Hard", tag: "hiit", color: "#FF6A3D" },
+  { id: 3, title: "Full Body Strength", creator: "Superfit Coach", dur: 45, kcal: 420, level: "Medium", tag: "lift", color: "var(--accent)" },
+  { id: 4, title: "Low-Impact Cardio", creator: "Superfit Coach", dur: 30, kcal: 210, level: "Easy", tag: "cardio", color: "#18E39A" },
+  { id: 5, title: "Core & Abs Blast", creator: "Superfit Coach", dur: 15, kcal: 150, level: "Medium", tag: "core", color: "#3A82FF" },
 ];
 
 const REEL_SEGMENTS = [
