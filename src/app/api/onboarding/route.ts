@@ -1,8 +1,9 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { users, bodyProfiles, fitnessGoals, userEquipment, wearableConnections } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { users, bodyProfiles, fitnessGoals, userEquipment, wearableConnections, fitnessPlans } from "@/lib/db/schema";
+import { eq, and } from "drizzle-orm";
 
 export interface OnboardingPayload {
   goal: string;         // lose | build | endure | health | flex | tone
@@ -12,7 +13,7 @@ export interface OnboardingPayload {
   weight: number;       // kg
   activity: string;     // low | mod | high | athlete
   kit: string[];        // body | dumbbell | kettlebell | band | bench | bike
-  watch: string | null; // apple | google | null
+  watch: string | null;
 }
 
 const GOAL_MAP: Record<string, string> = {
@@ -22,7 +23,49 @@ const GOAL_MAP: Record<string, string> = {
 const ACTIVITY_MAP: Record<string, string> = {
   low: "sedentary", mod: "lightly_active", high: "very_active", athlete: "extremely_active",
 };
-const WEARABLE_MAP: Record<string, string> = { apple: "apple", google: "google" };
+
+const PLAN_PROMPT = (p: OnboardingPayload) => `You are an elite personal trainer. Generate a personalised 4-week fitness plan as valid JSON.
+
+User profile:
+- Age: ${p.age}, Gender: ${p.sex}
+- Height: ${p.height} cm, Weight: ${p.weight} kg
+- Activity level: ${ACTIVITY_MAP[p.activity] ?? "lightly_active"}
+- Primary goal: ${GOAL_MAP[p.goal] ?? "maintain_fitness"}
+- Available equipment: ${p.kit.join(", ") || "bodyweight only"}
+
+Return ONLY a JSON object with this exact shape (no markdown, no commentary):
+{
+  "title": "short plan name (3-5 words)",
+  "description": "one sentence describing the plan approach",
+  "durationWeeks": 4,
+  "sessionsPerWeek": 4,
+  "avgSessionMinutes": 45,
+  "weeks": [
+    {
+      "week": 1,
+      "theme": "Foundation",
+      "sessions": [
+        {
+          "day": "Mon",
+          "title": "Session name",
+          "durationMinutes": 45,
+          "exercises": [
+            { "name": "Exercise name", "sets": 3, "reps": "8-12", "rest": "60s", "notes": "optional cue" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+Rules:
+- Only include exercises possible with the available equipment
+- Match intensity to the activity level
+- Align exercises with the primary goal
+- Provide exactly 4 weeks (week 1-4)
+- 3-5 workout sessions per week; rest days have an empty exercises array
+- Each workout session: 4-6 exercises
+- Return only valid JSON, nothing else`;
 
 export async function POST(req: Request) {
   const { userId } = await auth();
@@ -30,7 +73,7 @@ export async function POST(req: Request) {
 
   const payload: OnboardingPayload = await req.json();
 
-  // Find the DB user — create if webhook hasn't fired yet
+  // Ensure user row exists
   let [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1);
   if (!dbUser) {
     const clerk = await clerkClient();
@@ -72,27 +115,51 @@ export async function POST(req: Request) {
     await db.insert(userEquipment).values(payload.kit.map(k => ({ userId: dbUserId, equipmentKey: k, name: k })));
   }
 
-  // Wearable connection if selected
-  if (payload.watch && WEARABLE_MAP[payload.watch]) {
+  // Wearable connection
+  if (payload.watch) {
     await db.insert(wearableConnections).values({
       userId: dbUserId,
-      provider: WEARABLE_MAP[payload.watch] as "google" | "apple",
+      provider: payload.watch as "google" | "apple",
     }).onConflictDoNothing();
   }
 
-  // Mark onboarding complete on the user row
+  // Generate AI plan inline (no internal HTTP hop)
+  let plan: Record<string, unknown> | null = null;
+  try {
+    const anthropic = new Anthropic();
+    const message = await anthropic.messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 4096,
+      messages: [{ role: "user", content: PLAN_PROMPT(payload) }],
+    });
+
+    const raw = message.content[0].type === "text" ? message.content[0].text : "";
+    const cleaned = raw.replace(/^```(?:json)?\s*/m, "").replace(/\s*```\s*$/m, "").trim();
+    plan = JSON.parse(cleaned) as Record<string, unknown>;
+
+    // Deactivate existing plans and save new one
+    await db.update(fitnessPlans)
+      .set({ isActive: false })
+      .where(and(eq(fitnessPlans.userId, dbUserId), eq(fitnessPlans.isActive, true)));
+
+    await db.insert(fitnessPlans).values({
+      userId: dbUserId,
+      type: "ai",
+      title: plan.title as string,
+      description: plan.description as string,
+      planData: plan,
+      isActive: true,
+    });
+  } catch (err) {
+    console.error("Plan generation failed:", err);
+    // Onboarding still completes; user can regenerate later
+  }
+
+  // Mark onboarding complete
   await db.update(users).set({ onboardingComplete: true, updatedAt: new Date() }).where(eq(users.id, dbUserId));
 
-  // Update Clerk session metadata so the middleware sees onboardingComplete immediately
   const clerk = await clerkClient();
   await clerk.users.updateUserMetadata(userId, { publicMetadata: { onboardingComplete: true } });
-
-  // Generate AI plan (runs after profile is saved so the plan route can read it)
-  const planRes = await fetch(new URL("/api/ai/plan", req.url), {
-    method: "POST",
-    headers: { cookie: req.headers.get("cookie") ?? "" },
-  });
-  const plan = planRes.ok ? await planRes.json() : null;
 
   return NextResponse.json({ ok: true, plan });
 }
