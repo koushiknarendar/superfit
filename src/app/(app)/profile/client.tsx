@@ -12,20 +12,17 @@ const EQUIPMENT_META: Record<string, { icon: string; color: string; label: strin
   bike:       { icon: "bike",       color: "#FF4D88",       label: "Bike / cardio" },
 };
 
-const WEARABLE_META: Record<string, { icon: string; color: string; label: string }> = {
-  apple:  { icon: "apple",  color: "#18E39A", label: "Apple Watch" },
-  google: { icon: "google", color: "#FF6A3D", label: "Wear OS / Google Fit" },
-};
-
 interface Props {
   name: string;
   email: string;
   equipment: { key: string; name: string }[];
-  wearables: { provider: string }[];
+  wearables?: { provider: string }[];
+  streakDays: number;
+  workoutCount: number;
 }
 
-export default function ProfileClient({ name, email, equipment, wearables }: Props) {
-  const [tab, setTab] = useState<"achievements" | "equipment" | "devices">("achievements");
+export default function ProfileClient({ name, email, equipment, streakDays, workoutCount }: Props) {
+  const [tab, setTab] = useState<"achievements" | "equipment">("achievements");
   const handle = "@" + email.split("@")[0].toLowerCase().replace(/[^a-z0-9.]/g, "");
 
   const ACHIEVEMENTS = [
@@ -35,7 +32,6 @@ export default function ProfileClient({ name, email, equipment, wearables }: Pro
     { icon: "star",    label: "30-Day Club",   color: "#3A82FF",       earned: false },
     { icon: "trophy",  label: "Top 10%",       color: "#8A6BFF",       earned: false },
     { icon: "heart",   label: "Community Star",color: "#FF4D88",       earned: false },
-    { icon: "crown",   label: "PRO Member",    color: "var(--accent)", earned: false },
     { icon: "run",     label: "50km Month",    color: "#18E39A",       earned: false },
   ];
 
@@ -65,12 +61,10 @@ export default function ProfileClient({ name, email, equipment, wearables }: Pro
         {/* Stats row */}
         <div style={{ display: "flex", background: "var(--surface)", borderRadius: "var(--r)", border: "1px solid var(--line)", overflow: "hidden", marginBottom: 16 }}>
           {[
-            ["0", "day streak",  "flame",    "#FF6A3D"],
-            ["0", "workouts",   "dumbbell", "var(--accent)"],
-            ["0", "followers",  "heart",    "#FF4D88"],
-            ["0", "following",  "user",     "#3A82FF"],
+            [String(streakDays), "day streak", "flame",    "#FF6A3D"],
+            [String(workoutCount), "workouts",  "dumbbell", "var(--accent)"],
           ].map(([v, l, ic, c], i) => (
-            <div key={i} style={{ flex: 1, padding: "13px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, borderRight: i < 3 ? "1px solid var(--line)" : "none" }}>
+            <div key={i} style={{ flex: 1, padding: "13px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, borderRight: i < 1 ? "1px solid var(--line)" : "none" }}>
               <Icon name={ic as any} size={16} color={c as string} sw={1.8} />
               <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18, color: "var(--text)" }}>{v}</div>
               <div style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 10.5, color: "var(--text-3)", textAlign: "center" }}>{l}</div>
@@ -80,7 +74,7 @@ export default function ProfileClient({ name, email, equipment, wearables }: Pro
 
         {/* Tabs */}
         <div style={{ display: "flex", borderBottom: "1px solid var(--line)", marginBottom: 14 }}>
-          {(["achievements", "equipment", "devices"] as const).map(t => (
+          {(["achievements", "equipment"] as const).map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ flex: 1, padding: "10px 0", background: "none", border: "none", cursor: "pointer", fontFamily: "var(--font-sans)", fontWeight: tab === t ? 700 : 600, fontSize: 13.5, color: tab === t ? "var(--text)" : "var(--text-3)", borderBottom: tab === t ? "2px solid var(--accent)" : "2px solid transparent", textTransform: "capitalize", marginBottom: -1 }}>
               {t}
             </button>
@@ -114,31 +108,6 @@ export default function ProfileClient({ name, email, equipment, wearables }: Pro
                       <Icon name={meta.icon as any} size={21} color={meta.color} sw={1.8} />
                     </div>
                     <span style={{ flex: 1, fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, color: "var(--text)" }}>{meta.label}</span>
-                  </div>
-                </SFCard>
-              );
-            })}
-          </div>
-        )}
-
-        {tab === "devices" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {Object.entries(WEARABLE_META).map(([key, meta]) => {
-              const connected = wearables.some(w => w.provider === key);
-              return (
-                <SFCard key={key}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 14, background: `color-mix(in srgb, ${meta.color} 18%, var(--surface-2))`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <Icon name={meta.icon as any} size={20} color={meta.color} sw={1.8} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, color: "var(--text)" }}>{meta.label}</div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 2 }}>
-                        <span style={{ width: 7, height: 7, borderRadius: 99, background: connected ? "#18E39A" : "var(--text-3)" }} />
-                        <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 12, color: connected ? "#18E39A" : "var(--text-3)" }}>{connected ? "Connected" : "Not connected"}</span>
-                      </div>
-                    </div>
-                    <SFButton variant={connected ? "ghost" : "primary"} size="sm">{connected ? "Sync" : "Connect"}</SFButton>
                   </div>
                 </SFCard>
               );

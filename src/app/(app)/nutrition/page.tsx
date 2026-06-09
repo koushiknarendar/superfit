@@ -21,73 +21,41 @@ const locations = [
   { key: "gym", label: "At gym", emoji: "🏋️" },
 ];
 
-const demoMeals = [
-  {
-    name: "Chicken & Quinoa Power Bowl",
-    emoji: "🥗",
-    calories: 520,
-    protein: 42,
-    carbs: 48,
-    fat: 14,
-    prepTime: "20 min",
-    tags: ["High protein", "Balanced"],
-    gradient: "bg-gradient-card-purple",
-    steps: [
-      "Cook quinoa as per packet instructions",
-      "Season chicken breast and grill until cooked",
-      "Toss greens with lemon dressing",
-      "Assemble bowl with avocado",
-    ],
-  },
-  {
-    name: "Greek Yoghurt Parfait",
-    emoji: "🫙",
-    calories: 320,
-    protein: 22,
-    carbs: 38,
-    fat: 8,
-    prepTime: "5 min",
-    tags: ["Quick", "Low fat"],
-    gradient: "bg-gradient-card-cyan",
-    steps: [
-      "Layer Greek yoghurt in a bowl",
-      "Add mixed berries on top",
-      "Sprinkle granola for crunch",
-      "Drizzle honey if desired",
-    ],
-  },
-  {
-    name: "Egg & Veggie Wrap",
-    emoji: "🌯",
-    calories: 410,
-    protein: 28,
-    carbs: 42,
-    fat: 16,
-    prepTime: "12 min",
-    tags: ["Portable", "Filling"],
-    gradient: "bg-gradient-card-green",
-    steps: [
-      "Whisk eggs and cook scrambled",
-      "Warm whole wheat wrap",
-      "Fill with eggs, spinach, and peppers",
-      "Roll and eat immediately",
-    ],
-  },
-];
+type Meal = {
+  name: string; emoji: string; calories: number; protein: number;
+  carbs: number; fat: number; prepTime: string; tags: string[]; steps: string[];
+};
+
+const GRADIENTS = ["bg-gradient-card-purple", "bg-gradient-card-cyan", "bg-gradient-card-green"];
 
 export default function NutritionPage() {
   const [mood, setMood] = useState("");
   const [location, setLocation] = useState("");
   const [availability, setAvailability] = useState("");
+  const [meals, setMeals] = useState<Meal[]>([]);
   const [generated, setGenerated] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleGenerate = async () => {
     if (!mood || !location) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1800));
-    setLoading(false);
-    setGenerated(true);
+    setError("");
+    try {
+      const res = await fetch("/api/nutrition/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mood, location, availability }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error ?? "Failed");
+      setMeals(data.meals);
+      setGenerated(true);
+    } catch {
+      setError("Could not generate suggestions. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -189,6 +157,9 @@ export default function NutritionPage() {
                 </>
               )}
             </button>
+            {error && (
+              <p className="text-sm text-red-500 text-center mt-2">{error}</p>
+            )}
           </div>
         ) : (
           /* Results */
@@ -196,17 +167,17 @@ export default function NutritionPage() {
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-bold text-gray-900 text-lg">3 suggestions for you</h2>
               <button
-                onClick={() => setGenerated(false)}
+                onClick={() => { setGenerated(false); setMeals([]); }}
                 className="flex items-center gap-1 text-sm text-[#667EEA] font-semibold hover:opacity-80"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Regenerate
               </button>
             </div>
 
-            {demoMeals.map((meal, i) => (
+            {meals.map((meal, i) => (
               <div
                 key={i}
-                className={`rounded-3xl p-6 border ${meal.gradient} border-opacity-20 animate-fade-in-up hover:-translate-y-0.5 transition-all cursor-pointer`}
+                className={`rounded-3xl p-6 border ${GRADIENTS[i % GRADIENTS.length]} border-opacity-20 animate-fade-in-up hover:-translate-y-0.5 transition-all cursor-pointer`}
                 style={{ animationDelay: `${i * 0.1}s` }}
               >
                 <div className="flex items-start justify-between mb-4">

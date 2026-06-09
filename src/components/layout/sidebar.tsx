@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Dumbbell, Apple, TrendingUp, Trophy,
-  Bell, Settings, Zap, Users, ChevronLeft, ChevronRight
+  LayoutDashboard, Dumbbell, Apple, TrendingUp,
+  Bell, Settings, Zap, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,7 @@ const navItems = [
   { icon: Zap, label: "My Plan", href: "/plan" },
   { icon: Dumbbell, label: "Exercises", href: "/exercises" },
   { icon: Apple, label: "Nutrition", href: "/nutrition" },
-  { icon: TrendingUp, label: "Progress", href: "/progress", premium: true },
-  { icon: Trophy, label: "Leaderboard", href: "/leaderboard" },
-  { icon: Users, label: "Experts", href: "/experts" },
+  { icon: TrendingUp, label: "Progress", href: "/progress" },
   { icon: Bell, label: "Reminders", href: "/reminders" },
   { icon: Settings, label: "Settings", href: "/settings" },
 ];
@@ -62,11 +60,6 @@ export function Sidebar() {
               {!collapsed && (
                 <span className="truncate">{item.label}</span>
               )}
-              {!collapsed && item.premium && (
-                <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full gradient-secondary text-white shrink-0">
-                  PRO
-                </span>
-              )}
               {/* Tooltip when collapsed */}
               {collapsed && (
                 <div className="absolute left-full ml-2 px-2 py-1 bg-[#1A2740] text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
@@ -77,20 +70,6 @@ export function Sidebar() {
           );
         })}
       </nav>
-
-      {/* Upgrade banner */}
-      {!collapsed && (
-        <div className="mx-3 mb-4 p-4 rounded-2xl bg-gradient-card-purple">
-          <div className="text-white font-semibold text-sm mb-1">Upgrade to Premium</div>
-          <div className="text-white/50 text-xs mb-3">Unlock nutrition AI, progress tracking & wearable sync</div>
-          <Link
-            href="/settings?tab=billing"
-            className="block text-center text-xs font-bold text-white gradient-primary py-2 rounded-full hover:-translate-y-0.5 transition-all"
-          >
-            Upgrade — $9.99/mo
-          </Link>
-        </div>
-      )}
 
       {/* Collapse toggle */}
       <button

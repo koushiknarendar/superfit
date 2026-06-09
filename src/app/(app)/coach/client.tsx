@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Icon } from "@/components/sf/icon";
-import { SFCard, SFButton, Segmented, SFLabel, Sheet, ProBadge } from "@/components/sf/ui";
+import { SFCard, SFButton, Segmented, SFLabel } from "@/components/sf/ui";
 
 interface WeekDay { day: string; exerciseCount: number; durationMinutes: number; }
 interface Week { week: number; theme: string; sessions: WeekDay[]; }
@@ -115,51 +115,20 @@ function LogTab({ todaySession }: { todaySession: TodaySession | null }) {
   );
 }
 
-function PaywallSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <Sheet open={open} onClose={onClose} title="">
-      <div style={{ textAlign: "center", paddingBottom: 8 }}>
-        <div style={{ width: 64, height: 64, borderRadius: 22, background: "color-mix(in srgb, var(--accent) 18%, transparent)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
-          <Icon name="crown" size={30} color="var(--accent)" sw={1.6} />
-        </div>
-        <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 26, color: "var(--text)", marginBottom: 8 }}>Go Pro to unlock</div>
-        <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 14.5, color: "var(--text-2)", marginBottom: 24, lineHeight: 1.5 }}>Get personalized roadmaps, expert nutrition plans, and coaching from certified trainers.</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {["Expert-designed roadmap", "AI nutrition for your goals", "Live coaching sessions"].map((f, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 13, background: "var(--surface-2)" }}>
-              <Icon name="check" size={17} color="var(--accent)" sw={2.8} />
-              <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, color: "var(--text)" }}>{f}</span>
-            </div>
-          ))}
-        </div>
-        <div style={{ marginTop: 20 }}>
-          <SFButton full size="lg" icon="crown">Upgrade to Pro</SFButton>
-          <button onClick={onClose} style={{ marginTop: 12, background: "none", border: "none", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 14, color: "var(--text-3)", cursor: "pointer" }}>Maybe later</button>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
-
 export default function CoachClient({ planTitle, weeks, todaySession }: Props) {
   const [tab, setTab] = useState("Plan");
-  const [paywallOpen, setPaywallOpen] = useState(false);
   const TABS = ["Plan", "Roadmap", "Log"];
 
   return (
     <div>
       <div style={{ padding: "60px 18px 14px" }}>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28, letterSpacing: "-.03em", color: "var(--text)", marginBottom: 14 }}>Coach</div>
-        <Segmented options={TABS} value={tab} onChange={t => {
-          if (t === "Roadmap") { setPaywallOpen(true); return; }
-          setTab(t);
-        }} />
+        <Segmented options={TABS} value={tab} onChange={setTab} />
       </div>
       <div style={{ padding: "0 16px", paddingBottom: 16 }}>
         {tab === "Plan" && <PlanTab planTitle={planTitle} weeks={weeks} />}
         {tab === "Log"  && <LogTab todaySession={todaySession} />}
       </div>
-      <PaywallSheet open={paywallOpen} onClose={() => setPaywallOpen(false)} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/sf/icon";
-import { Ring, SFCard, SFAvatar, SFButton, SFLabel, Sheet } from "@/components/sf/ui";
+import { SFCard, SFAvatar, SFButton, SFLabel, Sheet } from "@/components/sf/ui";
 
 interface TodaySession {
   title: string;
@@ -113,44 +113,6 @@ export default function DashboardClient({ name, planTitle, todaySession }: Props
             </div>
           </SFCard>
         )}
-
-        {/* Activity rings — empty state until wearable connected */}
-        <SFCard>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-              <Icon name="watch" size={16} color="var(--text-2)" />
-              <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 14, color: "var(--text)" }}>Today&apos;s activity</span>
-            </div>
-            <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 11.5, color: "var(--text-3)" }}>Connect wearable in Settings</span>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div style={{ position: "relative", width: 96, height: 96 }}>
-              {[
-                { c: "var(--accent)", size: 96, v: 0 },
-                { c: "#FF6A3D", size: 74, v: 0 },
-                { c: "#3A82FF", size: 52, v: 0 },
-              ].map((r, i) => (
-                <div key={i} style={{ position: "absolute", top: (96 - r.size) / 2, left: (96 - r.size) / 2 }}>
-                  <Ring size={r.size} stroke={8} value={r.v} color={r.c} />
-                </div>
-              ))}
-            </div>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
-              {[
-                ["Steps",  "0",  "/ 10k",   "var(--accent)"],
-                ["Active", "0",  "/ 60 min", "#FF6A3D"],
-                ["Energy", "0",  "/ 500 kcal","#3A82FF"],
-              ].map(([l, v, g, c], i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: 3, background: c as string, flexShrink: 0 }} />
-                  <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 13, color: "var(--text-3)", width: 52 }}>{l}</span>
-                  <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 17, color: "var(--text)" }}>{v}</span>
-                  <span style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 12, color: "var(--text-3)" }}>{g}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </SFCard>
 
         {/* Water + Fuel row */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

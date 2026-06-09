@@ -15,14 +15,7 @@ type Reminder = {
 
 const allDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const defaultReminders: Reminder[] = [
-  { id: 1, type: "water", time: "08:00", label: "Morning hydration", enabled: true, days: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] },
-  { id: 2, type: "water", time: "11:00", label: "Mid-morning water", enabled: true, days: ["Mon","Tue","Wed","Thu","Fri"] },
-  { id: 3, type: "water", time: "14:00", label: "Afternoon hydration", enabled: true, days: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] },
-  { id: 4, type: "meal", time: "08:30", label: "Breakfast time", enabled: true, days: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] },
-  { id: 5, type: "meal", time: "13:00", label: "Lunch time", enabled: false, days: ["Mon","Tue","Wed","Thu","Fri"] },
-  { id: 6, type: "workout", time: "07:00", label: "Morning workout", enabled: true, days: ["Mon","Wed","Fri"] },
-];
+const defaultReminders: Reminder[] = [];
 
 const typeConfig = {
   water: { icon: Droplets, label: "Water", gradient: "gradient-cyan", cardClass: "bg-gradient-card-cyan", accent: "#4FACFE" },
@@ -153,7 +146,7 @@ export default function RemindersPage() {
         <div className="bg-gradient-card-purple rounded-2xl p-4 flex items-start gap-3">
           <span className="text-xl shrink-0">💡</span>
           <div className="text-sm text-gray-700">
-            <span className="font-semibold">Pro tip:</span> Users who set water reminders drink 40% more water on average and hit their goals 2× faster.
+            <span className="font-semibold">Tip:</span> Users who set water reminders drink 40% more water on average and hit their goals 2× faster.
           </div>
         </div>
       </div>
