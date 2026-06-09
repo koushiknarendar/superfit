@@ -36,9 +36,6 @@ export default function Welcome() {
           <SFButton full size="lg" iconR="arrowR">Get started</SFButton>
         </Link>
 
-        <Link href="/dashboard" style={{ marginTop: 14, textAlign: "center", fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 15, color: "var(--text-2)", textDecoration: "none", display: "block" }}>
-          I already have an account
-        </Link>
       </div>
     </div>
   );

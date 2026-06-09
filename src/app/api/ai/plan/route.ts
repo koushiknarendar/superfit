@@ -94,7 +94,8 @@ Rules:
   });
 
   const raw = message.content[0].type === "text" ? message.content[0].text : "";
-  const planData = JSON.parse(raw) as PlanSummary & { weeks: unknown[] };
+  const cleaned = raw.replace(/^```(?:json)?\s*/m, "").replace(/\s*```\s*$/m, "").trim();
+  const planData = JSON.parse(cleaned) as PlanSummary & { weeks: unknown[] };
 
   // deactivate any existing plans
   await db.update(fitnessPlans)

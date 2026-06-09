@@ -7,7 +7,6 @@ const PHASES = [
   { at: 0,  label: "Analysing your body metrics..." },
   { at: 30, label: "Matching workouts to your equipment..." },
   { at: 60, label: "Building your 12-week roadmap with AI..." },
-  { at: 90, label: "Almost there..." },
 ];
 
 export default function GeneratingPage() {
@@ -15,12 +14,14 @@ export default function GeneratingPage() {
   const [pct, setPct] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const submitted = useRef(false);
+  const apiComplete = useRef(false);
 
+  // Progress counter — pauses at 55 until the fetch starts, pauses at 92 until API done
   useEffect(() => {
     const iv = setInterval(() => {
       setPct(p => {
         if (p >= 100) { clearInterval(iv); return 100; }
-        // pause at 55 until the API call completes
+        if (p >= 92 && !apiComplete.current) return p;
         if (p >= 55 && !submitted.current) return p;
         return p + 1;
       });
@@ -28,6 +29,7 @@ export default function GeneratingPage() {
     return () => clearInterval(iv);
   }, []);
 
+  // Kick off onboarding API call at 55%
   useEffect(() => {
     if (pct < 55 || submitted.current) return;
     submitted.current = true;
@@ -53,7 +55,7 @@ export default function GeneratingPage() {
       .then(({ plan }) => {
         localStorage.removeItem("sf_onboarding");
         if (plan) localStorage.setItem("sf_plan", JSON.stringify(plan));
-        setPct(100);
+        apiComplete.current = true; // releases counter from 92 → 100
       })
       .catch(() => setError("Something went wrong. Please try again."));
   }, [pct]);
@@ -76,7 +78,7 @@ export default function GeneratingPage() {
           <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "#ff5c5c" }}>{error}</div>
         ) : (
           <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 15, color: "var(--text-2)", minHeight: 22, transition: "opacity .4s" }}>
-            {label}
+            {pct < 100 ? label : ""}
           </div>
         )}
       </div>
@@ -93,7 +95,7 @@ export default function GeneratingPage() {
       )}
 
       {error && (
-        <button onClick={() => { submitted.current = false; setError(null); setPct(50); }} style={{
+        <button onClick={() => { submitted.current = false; apiComplete.current = false; setError(null); setPct(50); }} style={{
           display: "inline-flex", alignItems: "center", height: 48, padding: "0 24px", borderRadius: 999,
           background: "var(--surface)", color: "var(--text)",
           fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 15, border: "1px solid var(--line)", cursor: "pointer",
