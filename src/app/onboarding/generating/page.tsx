@@ -57,7 +57,10 @@ export default function GeneratingPage() {
         if (plan) localStorage.setItem("sf_plan", JSON.stringify(plan));
         apiComplete.current = true; // releases counter from 92 → 100
       })
-      .catch(() => setError("Something went wrong. Please try again."));
+      .catch(() => {
+        apiComplete.current = true; // unblock counter so error is visible
+        setError("Something went wrong. Please try again.");
+      });
   }, [pct]);
 
   const label = [...PHASES].reverse().find(p => pct >= p.at)?.label ?? PHASES[0].label;

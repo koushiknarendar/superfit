@@ -24,48 +24,14 @@ const ACTIVITY_MAP: Record<string, string> = {
   low: "sedentary", mod: "lightly_active", high: "very_active", athlete: "extremely_active",
 };
 
-const PLAN_PROMPT = (p: OnboardingPayload) => `You are an elite personal trainer. Generate a personalised 4-week fitness plan as valid JSON.
+const PLAN_PROMPT = (p: OnboardingPayload) => `You are a personal trainer. Generate a 1-week fitness plan as compact JSON.
 
-User profile:
-- Age: ${p.age}, Gender: ${p.sex}
-- Height: ${p.height} cm, Weight: ${p.weight} kg
-- Activity level: ${ACTIVITY_MAP[p.activity] ?? "lightly_active"}
-- Primary goal: ${GOAL_MAP[p.goal] ?? "maintain_fitness"}
-- Available equipment: ${p.kit.join(", ") || "bodyweight only"}
+User: age ${p.age}, ${p.sex}, ${p.height}cm, ${p.weight}kg, activity=${ACTIVITY_MAP[p.activity] ?? "lightly_active"}, goal=${GOAL_MAP[p.goal] ?? "maintain_fitness"}, equipment=${p.kit.join(", ") || "bodyweight only"}
 
-Return ONLY a JSON object with this exact shape (no markdown, no commentary):
-{
-  "title": "short plan name (3-5 words)",
-  "description": "one sentence describing the plan approach",
-  "durationWeeks": 4,
-  "sessionsPerWeek": 4,
-  "avgSessionMinutes": 45,
-  "weeks": [
-    {
-      "week": 1,
-      "theme": "Foundation",
-      "sessions": [
-        {
-          "day": "Mon",
-          "title": "Session name",
-          "durationMinutes": 45,
-          "exercises": [
-            { "name": "Exercise name", "sets": 3, "reps": "8-12", "rest": "60s", "notes": "optional cue" }
-          ]
-        }
-      ]
-    }
-  ]
-}
+Return ONLY this JSON (no markdown):
+{"title":"Plan name","description":"One sentence.","durationWeeks":4,"sessionsPerWeek":4,"avgSessionMinutes":45,"weeks":[{"week":1,"theme":"Foundation","sessions":[{"day":"Mon","title":"Session","durationMinutes":45,"exercises":[{"name":"Exercise","sets":3,"reps":"10","rest":"60s"}]},{"day":"Tue","title":"Rest","durationMinutes":0,"exercises":[]},{"day":"Wed","title":"Session","durationMinutes":45,"exercises":[{"name":"Exercise","sets":3,"reps":"10","rest":"60s"}]},{"day":"Thu","title":"Rest","durationMinutes":0,"exercises":[]},{"day":"Fri","title":"Session","durationMinutes":45,"exercises":[{"name":"Exercise","sets":3,"reps":"10","rest":"60s"}]},{"day":"Sat","title":"Rest","durationMinutes":0,"exercises":[]},{"day":"Sun","title":"Active Recovery","durationMinutes":30,"exercises":[{"name":"Light walk","sets":1,"reps":"20 min","rest":"-"}]}]}]}
 
-Rules:
-- Only include exercises possible with the available equipment
-- Match intensity to the activity level
-- Align exercises with the primary goal
-- Provide exactly 4 weeks (week 1-4)
-- 3-5 workout sessions per week; rest days have an empty exercises array
-- Each workout session: 4-6 exercises
-- Return only valid JSON, nothing else`;
+Rules: only equipment-compatible exercises; 4-5 exercises per workout session; match goal and activity level; return only valid JSON.`;
 
 export async function POST(req: Request) {
   const { userId } = await auth();
@@ -128,8 +94,8 @@ export async function POST(req: Request) {
   try {
     const anthropic = new Anthropic();
     const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 4096,
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: 2048,
       messages: [{ role: "user", content: PLAN_PROMPT(payload) }],
     });
 
