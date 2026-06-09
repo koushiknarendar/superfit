@@ -110,14 +110,5 @@ Rules:
     isActive: true,
   });
 
-  const summary: PlanSummary = {
-    title: planData.title,
-    description: planData.description,
-    durationWeeks: planData.durationWeeks,
-    sessionsPerWeek: planData.sessionsPerWeek,
-    avgSessionMinutes: planData.avgSessionMinutes,
-    week1: planData.week1,
-  };
-
-  return NextResponse.json(summary);
+  return NextResponse.json(planData);
 }

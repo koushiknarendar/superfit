@@ -5,11 +5,9 @@ import { Icon } from "./icon";
 
 type Tab = { id: string; href: string; label: string; icon: string; center?: boolean };
 const TABS: Tab[] = [
-  { id: "home",    href: "/dashboard",  label: "Home",    icon: "home"  },
-  { id: "feed",    href: "/feed",       label: "Feed",    icon: "feed"  },
-  { id: "train",   href: "/train",      label: "Train",   icon: "play", center: true },
-  { id: "coach",   href: "/coach",      label: "Coach",   icon: "pulse" },
-  { id: "profile", href: "/profile",    label: "You",     icon: "user"  },
+  { id: "home",    href: "/dashboard", label: "Home",    icon: "home"     },
+  { id: "plan",    href: "/plan",      label: "Plan",    icon: "calendar", center: true },
+  { id: "profile", href: "/profile",   label: "Profile", icon: "user"     },
 ];
 
 export function BottomNav() {
@@ -32,15 +30,18 @@ export function BottomNav() {
       }}>
         {TABS.map(tab => {
           if (tab.center) {
+            const isActive = pathname === tab.href;
             return (
               <Link key={tab.id} href={tab.href} style={{
                 width: 56, height: 56, borderRadius: 20, marginTop: -22,
-                background: "var(--accent)", border: "4px solid var(--bg)",
+                background: isActive ? "var(--accent)" : "var(--surface-2)",
+                border: `4px solid var(--bg)`,
                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                boxShadow: "0 10px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent)",
+                boxShadow: isActive ? "0 10px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent)" : "0 4px 12px rgba(0,0,0,.4)",
                 textDecoration: "none",
+                transition: "all .15s",
               }}>
-                <Icon name={tab.icon as any} size={24} color="var(--accent-ink)" />
+                <Icon name={tab.icon as "calendar"} size={22} color={isActive ? "var(--accent-ink)" : "var(--text-2)"} />
               </Link>
             );
           }
@@ -49,10 +50,10 @@ export function BottomNav() {
             <Link key={tab.id} href={tab.href} style={{
               background: "none", border: "none", cursor: "pointer",
               display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-              padding: "4px 10px", width: 64, textDecoration: "none",
+              padding: "4px 16px", textDecoration: "none",
               color: isActive ? "var(--text)" : "var(--text-3)",
             }}>
-              <Icon name={tab.icon as any} size={23} color={isActive ? "var(--accent)" : "var(--text-3)"} sw={isActive ? 2.2 : 1.9} />
+              <Icon name={tab.icon as "home" | "user"} size={23} color={isActive ? "var(--accent)" : "var(--text-3)"} sw={isActive ? 2.2 : 1.9} />
               <span style={{
                 fontFamily: "var(--font-sans), system-ui",
                 fontWeight: isActive ? 700 : 600, fontSize: 10.5,
